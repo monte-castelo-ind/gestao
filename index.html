@@ -3289,9 +3289,10 @@ window.acCopiar=function(){
   var extras=Object.keys(ch);
   extras.forEach(function(k){ acDraft[k]=src[k]===true; });
   acPintarEditor();
-  var n=Object.keys(acMudancas()).length;
-  acSt(n ? 'Copiado de '+acNomeDe(src)+': '+n+' mudança'+(n>1?'s':'')+(extras.length?' (inclui '+extras.length+' chave'+(extras.length>1?'s':'')+' de outros apps)':'')+'. Confira e clique em Salvar.'
-         : acNomeDe(src)+' já tem os mesmos acessos.', false);
+  var n=Object.keys(acMudancas()).length, perdeAdmin=(acOrig.admin===true && acDraft.admin!==true);
+  acSt(n ? (perdeAdmin?'▲ ATENÇÃO: '+acNomeDe(src)+' não é admin, então esta cópia TIRA o admin desta pessoa em todos os apps. ':'')
+           +'Copiado de '+acNomeDe(src)+': '+n+' mudança'+(n>1?'s':'')+(extras.length?' (inclui '+extras.length+' chave'+(extras.length>1?'s':'')+' de outros apps)':'')+'. Confira e clique em Salvar.'
+         : acNomeDe(src)+' já tem os mesmos acessos.', perdeAdmin);
 };
 // só os campos que a tela edita, com padrão para os que não existem no documento
 function acParaEdicao(u){
@@ -3395,6 +3396,8 @@ window.acSalvar=function(){
   // trava de novo aqui, além dos botões: ninguém se tranca para fora
   if(acSou(acUid) && (m.ativo===false || (m.role && m.role!=='admin'))){ acSt('Você não pode tirar o próprio acesso de admin.',true); return; }
   var u=acUsers.find(function(x){ return x.uid===acUid; })||{};
+  if(acOrig && acOrig.admin===true && m.role && m.role!=='admin'
+     && !confirm('Tirar o ADMIN de '+acNomeDe(u)+'?\n\nO admin vale para todos os apps: a pessoa deixa de ver e alterar tudo em todos eles.')) return;
   if(m.role==='admin' && !confirm('Tornar '+acNomeDe(u)+' administrador?\n\nAdmin vê e altera tudo em todos os apps, inclusive esta tela de acessos.')) return;
   if(m.ativo===false && !confirm('Bloquear '+acNomeDe(u)+'? A pessoa deixa de entrar em todos os apps.')) return;
   var dados=Object.assign({}, m, { acessosAlteradoPor:sessaoEmail, acessosAlteradoEm:serverTimestamp() });
